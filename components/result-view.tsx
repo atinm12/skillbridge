@@ -297,8 +297,8 @@ function RequirementItem({ req }: { req: Requirement }) {
       {req.evidence.length > 0 ? (
         <div className="mt-3 space-y-1.5 rounded-lg bg-slate-50 p-3">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">From your profile</p>
-          {req.evidence.map((q) => (
-            <blockquote key={q} className="text-sm text-slate-700">
+          {req.evidence.map((q, i) => (
+            <blockquote key={i} className="text-sm text-slate-700">
               &ldquo;{q}&rdquo;
             </blockquote>
           ))}
@@ -318,7 +318,7 @@ function Projects({ result }: { result: AnalysisResult }) {
       <p className="mt-0.5 text-sm text-slate-500">Three concrete ways to close your most important gaps for this role</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {result.projects.map((p, i) => (
-          <article key={p.title} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <article key={i} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
                 {i + 1} · {p.kind === "learning" ? "Learning" : "Project"}
@@ -331,12 +331,12 @@ function Projects({ result }: { result: AnalysisResult }) {
             <div className="mt-4">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Closes</p>
               <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
-                {p.skillsAddressed.map((s) => {
+                {p.skillsAddressed.map((s, j) => {
                   const status = statusOf.get(s.toLowerCase());
                   return status ? (
-                    <StatusChip key={s} status={status} label={s} />
+                    <StatusChip key={`${s}-${j}`} status={status} label={s} />
                   ) : (
-                    <span key={s} className="text-xs font-medium text-slate-700">
+                    <span key={`${s}-${j}`} className="text-xs font-medium text-slate-700">
                       {s}
                     </span>
                   );

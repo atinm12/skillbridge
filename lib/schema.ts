@@ -3,30 +3,35 @@ import { z } from "zod";
 /** Form input limits, shared by client-side and server-side validation. */
 export const LIMITS = {
   coursework: { min: 3, max: 4000 },
-  skills: { min: 2, max: 3000 },
+  skills: { min: 1, max: 3000 },
   experience: { min: 0, max: 6000 },
   jobTitle: { min: 2, max: 120 },
   company: { min: 0, max: 120 },
   jobDescription: { min: 100, max: 15000 },
 } as const;
 
+/** Treat a missing field (undefined/null, e.g. absent from FormData) as an empty string. */
+const orEmpty = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v == null ? "" : v), schema);
+
 const text = (label: string, { min, max }: { min: number; max: number }) =>
-  z
-    .string()
+  orEmpty(
+    z
+      .string()
     .trim()
-    .max(max, `${label} must be under ${max.toLocaleString()} characters.`)
-    .refine((v) => v.length > 0, `${label} is required.`)
-    .refine((v) => v.length >= min, `${label} looks too short. Add at least ${min} characters.`);
+      .max(max, `${label} must be under ${max.toLocaleString()} characters.`)
+      .refine((v) => v.length > 0, `${label} is required.`)
+      .refine((v) => v.length >= min, `${label} looks too short. Add at least ${min} characters.`),
+  );
 
 export const AnalysisInput = z.object({
   coursework: text("Coursework", LIMITS.coursework),
   skills: text("At least one skill", LIMITS.skills),
-  experience: z.string().trim().max(LIMITS.experience.max, "Experience is too long."),
+  experience: orEmpty(z.string().trim().max(LIMITS.experience.max, "Experience is too long.")),
   jobTitle: text("Job title", LIMITS.jobTitle),
-  company: z.string().trim().max(LIMITS.company.max, "Company name is too long."),
+  company: orEmpty(z.string().trim().max(LIMITS.company.max, "Company name is too long.")),
   jobDescription: text("Job description", LIMITS.jobDescription),
 });
-export type AnalysisInput = z.infer<typeof AnalysisInput>;
+export type AnalysisInput = z.output<typeof AnalysisInput>;
 export type AnalysisField = keyof AnalysisInput;
 
 /**

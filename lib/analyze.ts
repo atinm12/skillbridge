@@ -1,6 +1,7 @@
 import "server-only";
 
 import OpenAI from "openai";
+import { LengthFinishReasonError } from "openai/error";
 import { zodTextFormat } from "openai/helpers/zod";
 import {
   AnalysisResult,
@@ -128,7 +129,8 @@ export function finalizeResult(output: ModelOutput, input: AnalysisInput, model:
     if (!key || seen.has(key)) continue;
     seen.add(key);
 
-    const evidence = req.status === "missing" ? [] : req.evidence.filter((q) => isGrounded(q, profileText));
+    const evidence =
+      req.status === "missing" ? [] : [...new Set(req.evidence.map((q) => q.trim()))].filter((q) => isGrounded(q, profileText));
     if (req.status !== "missing" && evidence.length === 0) {
       requirements.push({
         ...req,
@@ -178,13 +180,23 @@ function isGrounded(quote: string, profileText: string) {
     .replace(/^["'\s]+|["'.\s]+$/g, "")
     .split(/\s*(?:\.\.\.|…)\s*/)
     .filter(Boolean);
-  return parts.length > 0 && parts.every((p) => p.length >= 2 && profileText.includes(p));
+  return parts.length > 0 && parts.every((p) => containsPhrase(profileText, p));
+}
+
+/** Long phrases match as substrings. Short ones ("C", "R", "Go") must be whole words, so "R" doesn't match every "r". */
+function containsPhrase(text: string, phrase: string) {
+  if (phrase.length >= 4) return text.includes(phrase);
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?![a-z0-9])`).test(text);
 }
 
 function toAnalysisError(err: unknown): AnalysisError {
   console.error("OpenAI request failed:", err);
   if (err instanceof OpenAI.APIConnectionTimeoutError) {
     return new AnalysisError("The analysis took too long. Please try again.", "unavailable");
+  }
+  if (err instanceof OpenAI.APIConnectionError) {
+    return new AnalysisError("We couldn't reach the AI service. Check your connection and try again.", "unavailable");
   }
   if (err instanceof OpenAI.APIError) {
     if (err.status === 401 || err.status === 403) {
@@ -198,6 +210,11 @@ function toAnalysisError(err: unknown): AnalysisError {
     if (err.status === 400 || err.status === 404) {
       return new AnalysisError("The AI request was rejected. Check the OPENAI_MODEL setting or try again.", "config");
     }
+    return new AnalysisError("The AI service is having problems right now. Please try again in a moment.", "unavailable");
   }
-  return new AnalysisError("We couldn't reach the AI service. Please try again in a moment.", "unavailable");
+  if (err instanceof LengthFinishReasonError) {
+    return new AnalysisError("The analysis was cut off before it finished. Try a shorter job description.", "invalid_response");
+  }
+  // Anything else came from parsing/validating the model's output (malformed JSON, schema mismatch, content filter).
+  return new AnalysisError("The AI returned an unexpected response. Please try again.", "invalid_response");
 }

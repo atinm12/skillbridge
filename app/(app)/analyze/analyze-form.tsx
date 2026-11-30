@@ -26,6 +26,11 @@ export function AnalyzeForm({ initialProfile }: { initialProfile: Pick<Values, "
   }
 
   function validate(e: React.FormEvent<HTMLFormElement>) {
+    // Pressing Enter in a field while an analysis is running would start a second (paid) request.
+    if (pending) {
+      e.preventDefault();
+      return;
+    }
     const parsed = AnalysisInput.safeParse(values);
     if (parsed.success) {
       setClientErrors({});
