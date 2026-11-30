@@ -60,11 +60,14 @@ Open [http://localhost:3000](http://localhost:3000), enter your email, and click
 
 ```bash
 npm run lint
+npm run typecheck
+npm test
 npm run build
-npm run test:analysis
 ```
 
-`test:analysis` checks the evidence-grounding and scoring rules with a mocked AI response. When `OPENAI_API_KEY` is set it also runs two live analyses (a related role and a mismatched one) and checks the results are sensible.
+`npm test` runs the Vitest suite (scoring, AI response validation, incomplete profiles, AI failures, and the save/delete server actions). OpenAI, Supabase, and Next.js are mocked, so no credentials are needed. GitHub Actions runs all four commands on every push and pull request (`.github/workflows/ci.yml`). See [REVIEW.md](REVIEW.md) for the latest review and test results.
+
+`npm run test:analysis` checks the evidence-grounding and scoring rules with a mocked AI response. When `OPENAI_API_KEY` is set it also runs two live analyses (a related role and a mismatched one) and checks the results are sensible.
 
 ### Manual end-to-end check
 
