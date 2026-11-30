@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { z } from "zod";
 import { AnalysisInput, LIMITS, type AnalysisField } from "@/lib/schema";
 import { runAnalysis, type AnalyzeState } from "./actions";
@@ -111,14 +111,26 @@ export function AnalyzeForm({ initialProfile }: { initialProfile: Pick<Values, "
         </Section>
       </div>
 
+      {state.error && !pending && (
+        <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white">
+            !
+          </span>
+          <div>
+            <p className="font-semibold">Analysis didn&apos;t complete</p>
+            <p className="mt-0.5">{state.error}</p>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col items-stretch gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <p className="text-sm text-slate-600">
-          {state.error ? (
-            <span className="font-medium text-rose-600">{state.error}</span>
+        <div className="text-sm text-slate-600" aria-live="polite">
+          {pending ? (
+            <ProgressMessage />
           ) : (
             "We'll compare your background to this job and suggest three projects to close the gaps."
           )}
-        </p>
+        </div>
         <button
           type="submit"
           disabled={pending}
@@ -127,10 +139,34 @@ export function AnalyzeForm({ initialProfile }: { initialProfile: Pick<Values, "
           {pending && (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
           )}
-          {pending ? "Analyzing your fit…" : "Analyze my fit"}
+          {pending ? "Analyzing…" : "Analyze my fit"}
         </button>
       </div>
     </form>
+  );
+}
+
+const PROGRESS = [
+  "Reading the job description…",
+  "Identifying required skills and qualifications…",
+  "Comparing them to your coursework and experience…",
+  "Finding evidence in your profile…",
+  "Designing three projects for your gaps…",
+  "Almost done…",
+];
+
+/** Rotating status text while the analysis runs (usually 15-45 seconds). */
+function ProgressMessage() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => Math.min(n + 1, PROGRESS.length - 1)), 6000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div>
+      <p className="font-medium text-indigo-700">{PROGRESS[i]}</p>
+      <p className="text-xs text-slate-500">This usually takes 15–45 seconds. Please keep this tab open.</p>
+    </div>
   );
 }
 

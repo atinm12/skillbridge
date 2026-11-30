@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AnalysisInput, type AnalysisField } from "@/lib/schema";
-import { sampleResult } from "@/lib/sample-result";
+import { AnalysisError, analyzeFit } from "@/lib/analyze";
 import { requireUser } from "@/lib/supabase/server";
 
 export type AnalyzeState = {
@@ -34,11 +34,17 @@ export async function runAnalysis(_prev: AnalyzeState, formData: FormData): Prom
     .upsert({ user_id: user.id, ...profile, updated_at: new Date().toISOString() });
   if (profileError) {
     console.error("Saving profile failed:", profileError);
-    return { error: "Couldn't save your profile. Please try again." };
+    return { error: "Couldn't save your profile. Check your connection and try again." };
   }
 
-  // TODO(Phase 2): replace with the OpenAI analysis.
-  const result = { ...sampleResult(input.jobTitle), placeholder: true };
+  let result;
+  try {
+    result = await analyzeFit(input);
+  } catch (err) {
+    if (err instanceof AnalysisError) return { error: err.message };
+    console.error("Unexpected analysis error:", err);
+    return { error: "Something went wrong while analyzing. Please try again." };
+  }
 
   const { data, error } = await supabase
     .from("analyses")

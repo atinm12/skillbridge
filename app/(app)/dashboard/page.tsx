@@ -1,12 +1,29 @@
 import Link from "next/link";
+import { AnalysisList, type AnalysisSummary } from "@/components/analysis-list";
+import { requireUser } from "@/lib/supabase/server";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const { supabase } = await requireUser();
+
+  // RLS limits this to the signed-in student's own analyses.
+  const { data, error } = await supabase
+    .from("analyses")
+    .select("id, job_title, company, match_score, created_at, requirements:result->requirements")
+    .order("created_at", { ascending: false })
+    .limit(100)
+    .overrideTypes<AnalysisSummary[], { merge: false }>();
+  if (error) console.error("Loading analyses failed:", error);
+
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Your analyses</h1>
-          <p className="mt-1 text-slate-600">Compare your experience against a job posting.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">My analyses</h1>
+          <p className="mt-1 text-slate-600">
+            {data?.length
+              ? `${data.length} saved ${data.length === 1 ? "analysis" : "analyses"}. Open one to review it again.`
+              : "Your saved job comparisons will appear here."}
+          </p>
         </div>
         <Link
           href="/analyze"
@@ -16,10 +33,14 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Phase 5: list saved analyses here. */}
-      <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-        <p className="font-medium text-slate-900">No analyses yet</p>
-        <p className="mt-1 text-sm text-slate-600">Run your first analysis to see it here.</p>
+      <div className="mt-8">
+        {error ? (
+          <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            Couldn&apos;t load your saved analyses. Refresh the page to try again.
+          </div>
+        ) : (
+          <AnalysisList analyses={data ?? []} />
+        )}
       </div>
     </div>
   );

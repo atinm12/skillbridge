@@ -44,7 +44,7 @@ Landing page ──► Sign in (magic link email) ──► Dashboard
 1. **First visit:** student lands on `/`, reads a one-line pitch, signs in with their email.
 2. **Dashboard (`/dashboard`):** empty state prompts "Run your first analysis." Later it lists past analyses (job title, company, match score, date).
 3. **New analysis (`/analyze`):** a two-step form on one page. Step 1 is the profile (pre-filled from the last save). Step 2 is the job description. Submitting saves the profile, calls the AI, stores the result, and redirects to the result page.
-4. **Result (`/analyses/[id]`):** match score, summary, skill breakdown, three project cards. Buttons: "New analysis", "Back to dashboard", "Delete".
+4. **Result (`/analyses/[id]`):** match score ring with summary and Required/Preferred coverage bars; a Recharts stacked bar of Strong/Developing/Missing by priority (hover shows the skills); a "Biggest gaps" list; a skill-by-skill assessment with explanations and quoted evidence; three recommendation cards with steps and a deliverable. Buttons at top and bottom return to the form to analyze another job.
 
 ## 5. Data Structure
 
@@ -72,27 +72,40 @@ Landing page ──► Sign in (magic link email) ──► Dashboard
 | `result` | `jsonb` | the AI output below |
 | `created_at` | `timestamptz` | default `now()` |
 
-**Row Level Security** is enabled on both tables with policies `user_id = auth.uid()` for select/insert/update/delete.
+**Row Level Security** is enabled on both tables. `profiles`: users can read and write only their own row. `analyses`: users can select, insert, and delete only rows where `user_id = auth.uid()`; saved analyses cannot be updated. The `anon` role has no table privileges.
 
 ### AI result shape (`result` jsonb, validated by Zod)
 
 ```ts
 type AnalysisResult = {
-  jobTitle: string;
-  matchScore: number;            // 0–100
-  summary: string;               // 2–3 sentences
-  strongMatches: { skill: string; evidence: string }[];   // evidence cites the student's coursework/projects
-  partialMatches: { skill: string; evidence: string; gap: string }[];
-  missingSkills: { skill: string; importance: "high" | "medium" | "low"; why: string }[];
-  projects: {                    // exactly 3
+  summary: string;                    // 2–3 sentences
+  profileNote: string | null;         // set when the profile is too thin to judge some skills
+  requirements: {                     // skills/qualifications extracted from the job, ~6–15
+    skill: string;
+    category: "technical" | "professional" | "qualification";
+    importance: "required" | "preferred";
+    status: "strong" | "developing" | "missing";
+    explanation: string;              // 1–2 sentences, addressed to the student
+    evidence: string[];               // exact quotes from the student's profile; [] when missing
+  }[];
+  projects: {                         // exactly 3
     title: string;
-    description: string;
-    skillsAddressed: string[];
-    steps: string[];             // 3–5 concrete steps
-    estimatedTime: string;       // e.g. "1–2 weekends"
+    kind: "project" | "learning";
+    description: string;              // uses the job's stack and domain; never just "learn X"
+    deliverable: string;              // what the student can show an employer at the end
+    skillsAddressed: string[];        // names of missing/developing requirements it closes
+    steps: string[];                  // 3–5 concrete steps
+    estimatedTime: string;            // e.g. "2 weekends"
     difficulty: "beginner" | "intermediate" | "advanced";
   }[];
+  matchScore: number;                 // computed on the server, see below
+  model: string;                      // OpenAI model that produced it
 };
+```
+
+**Match score** = percentage of extracted requirements with demonstrated evidence (status Strong or Developing), rounded. It measures skill coverage, not the probability of being hired, and the results page says so.
+
+**Grounding rules enforced on the server** (`lib/analyze.ts`, `finalizeResult`): every evidence quote must appear in the student's profile (ignoring case and whitespace), or it is dropped. A Strong/Developing skill left with no evidence is downgraded to Missing. Duplicate skills are removed, and fewer than 3 projects is treated as an invalid response.
 ```
 
 ## 6. Technical Architecture
@@ -118,9 +131,10 @@ Supabase (Auth + Postgres + RLS)     OpenAI API (server-side only)
 ### Stack
 - **Next.js 16 (App Router) + TypeScript** — Cache Components is turned off to keep rendering simple; server components for data reads, a server action for the analysis so the OpenAI key never reaches the browser.
 - **Tailwind CSS** — styling; a small set of hand-built components (Button, Card, Textarea, Badge, ScoreRing). No component library needed.
-- **OpenAI API** — `openai` Node SDK with structured outputs (`zodResponseFormat`) so the response always matches `AnalysisResult`. Model name read from `OPENAI_MODEL` env var.
+- **OpenAI API** — `openai` Node SDK with Responses API with structured outputs (`zodTextFormat`) so the response always matches the Zod `ModelOutput` schema. Model read from `OPENAI_MODEL` (default `gpt-5.4-mini`). The key is only read in `lib/analyze.ts`, which imports `server-only`.
 - **Supabase** — `@supabase/ssr` for cookie-based auth in Next.js; Postgres for storage; RLS for privacy.
 - **Zod** — one schema shared by the OpenAI call and the result-rendering types.
+- **Recharts** — one chart on the results page (skill breakdown). Status colors (Strong/Developing/Missing) are always paired with an icon and label.
 
 ### Project layout
 ```
@@ -134,15 +148,15 @@ app/
   (app)/analyze/page.tsx    profile + job description form
   (app)/analyze/actions.ts  runAnalysis server action
   (app)/analyses/[id]/page.tsx  result view (+ delete action)
-components/                 UI pieces (SkillList, ProjectCard, ScoreRing, ...)
+components/                 UI pieces (result view, skill chart, analysis list, delete button, nav)
 lib/
   supabase/env.ts           reads Supabase env vars
   supabase/server.ts        server client + requireUser()
   openai.ts                 client + prompt
   schema.ts                 Zod AnalysisResult
 proxy.ts
-supabase/schema.sql         tables + RLS policies
-.env.local.example
+supabase/migrations/        tables + RLS policies (one migration file)
+.env.example
 ```
 
 ### Environment variables
@@ -154,8 +168,10 @@ OPENAI_MODEL=
 ```
 
 ### Prompt approach
-System prompt instructs the model to act as a career advisor for students, to infer skills implied by coursework (e.g. "Operating Systems" → C, concurrency, Linux), to cite the student's own evidence for every match, to rank missing skills by how central they are to the posting, and to propose three projects that are realistic for a student in 1–4 weekends and together cover the highest-importance gaps.
+System instructions (in `lib/analyze.ts`) tell the model to: extract 6–15 requirements and skip boilerplate; compare each against the profile; classify as Strong / Developing / Missing; explain each; quote evidence verbatim from the profile; never invent experience and say when the profile is too thin; and recommend exactly 3 projects or learning activities targeting the most important gaps. Student and job text are wrapped in tags and treated as data, not instructions.
 
 ### Error handling (kept minimal)
 - Input length limits (job description ≤ 15k chars) and required-field checks.
-- If the OpenAI call fails or returns invalid data, show an inline error and keep the form contents; nothing is saved.
+- If the OpenAI call fails or returns invalid data, show an inline error and keep the form contents; no analysis is saved. Specific messages cover a missing or invalid API key, rate limits or no credits, timeouts, cut-off responses, refusals, and malformed output.
+- An `error.tsx` boundary catches unexpected failures on signed-in pages.
+- `npm run test:analysis` checks the grounding and scoring rules with a mocked response, and runs a live analysis when `OPENAI_API_KEY` is set.

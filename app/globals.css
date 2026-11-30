@@ -8,3 +8,11 @@
 body {
   @apply bg-slate-50 text-slate-900;
 }
+
+/* Status colors for skill assessments (dataviz reference status palette).
+   Always paired with an icon and a text label, never color alone. */
+@theme {
+  --color-strong: #0ca30c;
+  --color-developing: #fab219;
+  --color-missing: #d03b3b;
+}

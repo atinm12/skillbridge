@@ -1,6 +1,9 @@
 import { requireUser } from "@/lib/supabase/server";
 import { AnalyzeForm } from "./analyze-form";
 
+// The OpenAI call can take 15-60 seconds; allow the server action enough time when deployed.
+export const maxDuration = 120;
+
 export default async function AnalyzePage() {
   const { supabase, user } = await requireUser();
   const { data: profile } = await supabase
