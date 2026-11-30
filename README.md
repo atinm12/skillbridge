@@ -1,12 +1,56 @@
 # SkillBridge
 
-Helps college students see how their coursework, skills, and projects match a specific job. A student pastes a job description, and SkillBridge uses AI to classify each job requirement as Strong, Developing, or Missing (with evidence quoted from the student's profile), computes a skill-match score, and recommends three concrete projects to close the gaps. Every analysis is saved so students can come back to it.
+## The problem it solves
 
-See [SPEC.md](SPEC.md) for the product spec, data model, and architecture.
+Students learn skills in their courses but can't easily tell how those skills line up with a job they want. SkillBridge compares what a student is working on in school against their dream job, or any job they're interested in, to show what they've learned and what they could improve.
 
-**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · OpenAI API · Supabase (Auth + Postgres) · Recharts · Zod
+## Main features
 
-## Setup
+- **AI skill gap analysis** with an overall match score.
+- **Requirement-by-requirement comparison** of the student's profile against the job description.
+- **Recommendations** for projects that close the most important gaps.
+
+## How to use it
+
+1. Sign in.
+2. Go to **New analysis** and fill in your coursework, skills, and experience.
+3. Paste the job description.
+4. Click **Analyze my fit** and let the AI run the analysis.
+5. View your results.
+
+## Technologies and how they fit together
+
+Next.js with TypeScript and Tailwind CSS builds the pages, and the database and AI calls run in Server Actions. Supabase handles sign-in and the Postgres database, and OpenAI produces the analysis in a fixed JSON format.
+
+## Running it locally
+
+Run `npm install`, then create a new Supabase project. The full steps are in [Setup details](#setup-details) below.
+
+## Required environment variables
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon (public) key |
+| `OPENAI_API_KEY` | OpenAI API key (server only) |
+| `OPENAI_MODEL` | OpenAI model (optional, defaults to `gpt-5.4-mini`) |
+
+## How the analysis works
+
+The server sends the student's profile and the job description to OpenAI, with instructions to identify the job's requirements and compare them to the student's coursework, skills, and experience. The server then calculates the match score.
+
+## How the database is structured
+
+- **Profile:** the student's coursework, skills, and experience.
+- **Analysis:** the job title, company, job description, score, AI result, and date.
+
+## Limitations
+
+The app hasn't been fully tested with a real Supabase project or a real OpenAI key. Those parts were tested with local stand-ins.
+
+---
+
+## Setup details
 
 ### 1. Install
 
@@ -84,3 +128,5 @@ npm run build
 - **Same browser:** magic links must be opened in the browser that requested them.
 - **AI cost and latency:** each analysis is one OpenAI request, usually 15–45 seconds. There is no rate limiting beyond OpenAI's own limits.
 - **Advice, not a verdict:** the match score is skill coverage based only on what the student wrote. It isn't a prediction of being hired.
+
+See [SPEC.md](SPEC.md) for the product spec, data model, and architecture.
