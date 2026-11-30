@@ -1,9 +1,32 @@
-export default function AnalyzePage() {
+import { requireUser } from "@/lib/supabase/server";
+import { AnalyzeForm } from "./analyze-form";
+
+export default async function AnalyzePage() {
+  const { supabase, user } = await requireUser();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("coursework, skills, experience")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
   return (
     <div>
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">New analysis</h1>
-      {/* Phase 3: profile + job description form. */}
-      <p className="mt-2 text-slate-600">Coming in the next phase.</p>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Check your fit for a job
+        </h1>
+        <p className="mt-1 text-slate-600">
+          Tell us what you&apos;ve learned and paste a job posting. We&apos;ll show where you match,
+          what&apos;s missing, and what to build next.
+        </p>
+      </div>
+      <AnalyzeForm
+        initialProfile={{
+          coursework: profile?.coursework ?? "",
+          skills: profile?.skills ?? "",
+          experience: profile?.experience ?? "",
+        }}
+      />
     </div>
   );
 }

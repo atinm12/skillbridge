@@ -82,7 +82,7 @@ type AnalysisResult = {
   matchScore: number;            // 0–100
   summary: string;               // 2–3 sentences
   strongMatches: { skill: string; evidence: string }[];   // evidence cites the student's coursework/projects
-  partialMatches: { skill: string; gap: string }[];
+  partialMatches: { skill: string; evidence: string; gap: string }[];
   missingSkills: { skill: string; importance: "high" | "medium" | "low"; why: string }[];
   projects: {                    // exactly 3
     title: string;
