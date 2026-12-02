@@ -5,7 +5,9 @@
 
 ## Important limitation
 
-No real Supabase project or OpenAI API key was available during this review (there is no `.env.local`). So:
+> **Update:** a real Supabase project has since been connected and the app is deployed. See [section 6](#6-real-services-and-deployment) for what was checked against real services.
+
+At the time of the review, no real Supabase project or OpenAI API key was available during this review (there is no `.env.local`). So:
 
 - **Not tested against real services:** real magic-link email sign-in, a real Supabase project, and real OpenAI model output. These still need a manual check once credentials are added (see the checklist in [README.md](README.md#manual-end-to-end-check)).
 - **What was tested instead:**
@@ -33,7 +35,7 @@ The existing `npm run test:analysis` script was also run: its post-processing ch
 
 Added `.github/workflows/ci.yml`. On every push and pull request it runs, on Node 22: `npm ci`, `npm run lint`, `npm run typecheck` (`next typegen && tsc --noEmit`), `npm test`, and `npm run build`. It uses placeholder Supabase values and needs no secrets.
 
-**Verified locally:** the same sequence, starting from a clean `npm ci`, passed on Node 26. Tests and build also passed on Node 24. **Not verified:** the workflow running on GitHub itself, since the repository has no remote yet. Node 22 was not available locally.
+**Verified locally:** the same sequence, starting from a clean `npm ci`, passed on Node 26. Tests and build also passed on Node 24. **Verified on GitHub (later):** after the repository was published at https://github.com/atinm12/skillbridge, the first workflow run completed successfully on Node 22.
 
 ## 3. Issues found and fixed
 
@@ -84,3 +86,25 @@ Sessions for two test users were set as Supabase auth cookies in the browser pan
 - **No app-level rate limiting** on analyses beyond OpenAI's own limits. Acceptable for a class project; worth adding before any public launch.
 - **Prompt injection:** student and job text are wrapped in tags and the model is told to treat them as data. That reduces the risk but doesn't remove it. Server-side grounding still prevents invented evidence from being shown.
 - **Old saved results:** analyses saved in an earlier result format show a "saved in an older format" message instead of crashing.
+
+## 6. Real services and deployment
+
+Checked after real credentials were added (December 2026).
+
+**Supabase (real project)**
+- **Issue found and fixed:** sign-in failed with "We couldn't send a sign-in link". The cause was a misconfigured `NEXT_PUBLIC_SUPABASE_URL` in `.env.local`: it ended in `/rest/v1/`, so auth requests went to a path that doesn't exist. Removing the suffix fixed it. No code change was needed.
+- **Verified with requests to the project:**
+  - The auth API accepts the publishable key, and email sign-in is enabled.
+  - The `profiles` and `analyses` tables exist and refuse signed-out requests (`401`, `permission denied`), as the RLS setup intends.
+- **Verified by the student:** a magic-link email arrived and signed in successfully on `localhost`.
+
+**Deployment (Vercel)**
+- Live at **https://skillbridge-mrha.vercel.app**, built from the GitHub repository.
+- **Verified with HTTP requests to the live site:**
+  - `/` returns 200 with the SkillBridge landing page.
+  - `/dashboard`, `/analyze`, and `/analyses/<id>` redirect signed-out visitors to `/`.
+  - `/auth/callback` without a code redirects to `/?error=link`, and unknown paths return 404.
+  - The JavaScript sent to the browser contains no OpenAI key, `OPENAI_API_KEY` reference, or Supabase secret key.
+
+**Still to check on the live site:** magic-link sign-in at the deployed URL (requires the URL in Supabase's redirect list), a real OpenAI analysis, and saving, reopening, and deleting it.
+

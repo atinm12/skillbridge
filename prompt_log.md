@@ -195,3 +195,61 @@ Every prompt sent to Claude (Opus 5.5 in Claude Code) while building SkillBridge
 Follow-up answers: "make the changes, and note they were changed by me", then chose to log the change as the student's request.
 
 **Note:** The new colors were requested and chosen by the student and implemented by Claude. The indigo accent was replaced with a navy palette defined once in `app/globals.css`. The status colors (Strong/Developing/Missing) were left unchanged.
+
+## 14. Demo preparation
+
+> I need to show a demo of it working. What all do I have to do before or to make it work?
+
+## 15. Running commands in the right folder
+
+> before step 3, do i have to change directories to the folder
+
+The student then ran `cd ~/Downloads/114Capstone2` in the terminal.
+
+## 16. Creating the environment file
+
+> how do i do step 3
+
+## 17. Finding the Supabase key
+
+> where is the anon key
+
+## 18. Sign-in error
+
+> when i ran it, i entered my email which is correct and it said
+
+_(Included a screenshot of the message "We couldn't send a sign-in link. Check the email address and try again.")_ Claude traced it to the Supabase URL in `.env.local` ending in `/rest/v1/` and removed that suffix.
+
+## 19. Sign-in confirmed
+
+> it worked, i got the email and signed in
+
+## 20. Test data
+
+> make up answers to these fields so i can test
+
+_(Included a screenshot of the analysis form.)_
+
+## 21. Remaining steps
+
+> is the only thing left i have to submit the demo
+
+## 22. Publish, portfolio, and localhost
+
+> can you push the color change yourselsf. can you also create the repo on github, itll be public. can you also add it to my portfolio. also, now when i open the localhost link, it doesnt work. how do i make it work again.
+
+## 23. Deployment requirement
+
+> the project must be deployed and publicly reachable at a URL
+
+## 24. Opening the keys file
+
+> for part 2, i want to access the file that has my private keys, what terminal commands should i do, inlcude everything incldying any cd commands
+
+## 25. Live URL
+
+> https://skillbridge-mrha.vercel.app/
+
+## 26. Technical choices
+
+> explain main 5 explains the main technical choices in two sentenecs each

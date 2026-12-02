@@ -1,5 +1,7 @@
 # SkillBridge
 
+**Live app:** https://skillbridge-mrha.vercel.app
+
 ## The problem it solves
 
 Students learn skills in their courses but can't easily tell how those skills line up with a job they want. SkillBridge compares what a student is working on in school against their dream job, or any job they're interested in, to show what they've learned and what they could improve.
@@ -44,9 +46,13 @@ The server sends the student's profile and the job description to OpenAI, with i
 - **Profile:** the student's coursework, skills, and experience.
 - **Analysis:** the job title, company, job description, score, AI result, and date.
 
+## Deployment
+
+SkillBridge is deployed on Vercel at **https://skillbridge-mrha.vercel.app**, and every push to `main` redeploys it. The four environment variables are set in the Vercel project settings, and the live URL and its `/auth/callback` are added to Supabase under **Authentication → URL Configuration**.
+
 ## Limitations
 
-The app hasn't been fully tested with a real Supabase project or a real OpenAI key. Those parts were tested with local stand-ins.
+Sign-in with the real Supabase project has been confirmed. The automated tests and the full end-to-end review used local stand-ins for Supabase and OpenAI, so see [REVIEW.md](REVIEW.md) for exactly what has been checked against the real services.
 
 ---
 
