@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/analyze", label: "New analysis", match: ["/analyze"] },
   { href: "/dashboard", label: "My analyses", match: ["/dashboard", "/analyses"] },
+  { href: "/account", label: "Account", match: ["/account"] },
 ];
 
 export function NavLinks() {

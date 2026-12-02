@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "@/lib/supabase/env";
 
-const PROTECTED = ["/dashboard", "/analyze", "/analyses"];
+const PROTECTED = ["/dashboard", "/analyze", "/analyses", "/account"];
 
 /** Refreshes the Supabase session cookie on every request and guards private pages. */
 export async function proxy(request: NextRequest) {
@@ -30,8 +30,17 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
   const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+  // If /auth/callback isn't in Supabase's Redirect URLs list, Supabase sends magic links to the
+  // Site URL ("/?code=...") instead. Forward those so the sign-in still completes.
+  const code = searchParams.get("code");
+  if (pathname === "/" && code) {
+    const callback = new URL("/auth/callback", request.url);
+    callback.searchParams.set("code", code);
+    return redirectKeepingCookies(request, response, callback.pathname + callback.search);
+  }
 
   if (!user && isProtected) {
     return redirectKeepingCookies(request, response, "/");

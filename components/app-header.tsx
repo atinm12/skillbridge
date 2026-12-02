@@ -13,7 +13,15 @@ export function AppHeader({ email }: { email?: string }) {
         <div className="flex items-center gap-2">
           <NavLinks />
           <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
-          {email && <span className="hidden text-sm text-slate-500 md:inline">{email}</span>}
+          {email && (
+            <Link
+              href="/account"
+              title="Account settings"
+              className="hidden rounded-lg px-2 py-1.5 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 md:inline"
+            >
+              {email}
+            </Link>
+          )}
           <form action={signOut}>
             <button
               type="submit"
