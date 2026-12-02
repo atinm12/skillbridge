@@ -14,7 +14,7 @@ Students learn skills in their courses but can't easily tell how those skills li
 
 ## How to use it
 
-1. Sign in.
+1. Sign in with an email link. To sign in instantly next time, set a password on the **Account** page and choose **Use a password** on the sign-in page.
 2. Go to **New analysis** and fill in your coursework, skills, and experience.
 3. Paste the job description.
 4. Click **Analyze my fit** and let the AI run the analysis.
@@ -97,7 +97,7 @@ Never put the Supabase **service role** key in this app. It isn't needed.
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), enter your email, and click the link in the email **in the same browser**.
+Open [http://localhost:3000](http://localhost:3000), enter your email, and click the link in the email **in the same browser**. After that, you can set a password under **Account** and use **Use a password** to sign in without waiting for an email (useful for demos, since Supabase's free email service only sends a few links per hour).
 
 ## How saved analyses are secured
 

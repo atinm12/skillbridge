@@ -108,3 +108,17 @@ Checked after real credentials were added (December 2026).
 
 **Still to check on the live site:** magic-link sign-in at the deployed URL (requires the URL in Supabase's redirect list), a real OpenAI analysis, and saving, reopening, and deleting it.
 
+## 7. Password sign-in (added after deployment)
+
+- **Why:** magic-link emails are rate-limited on Supabase's free email service, which makes repeated sign-ins (for example during a demo) unreliable.
+- **What changed:**
+  - The sign-in page has a toggle between "Email me a link" and "Use a password".
+  - A new Account page lets a signed-in student set a password (8+ characters, confirmed).
+  - New students still create their account with an email link first.
+- **Issue found and fixed:** the local server log showed magic links arriving at `/?code=...` instead of `/auth/callback`. Supabase does this when the callback URL isn't on its Redirect URLs allow-list, and the code was never exchanged, so the student wasn't signed in. The proxy now forwards `/?code=...` to `/auth/callback`.
+- **Verified:**
+  - `npm test` passes: 6 files, 63 tests, including 10 new tests for password sign-in and set-password. Lint, typecheck, and build also pass.
+  - Against the real Supabase project on `localhost`, a made-up email and password returned Supabase's `invalid_credentials` error, shown as the friendly "Wrong email or password" message.
+  - `/?code=...` redirects to `/auth/callback?code=...`.
+- **Not verified by Claude:** setting a password and signing in with it on a real account, which requires the student's own session.
+

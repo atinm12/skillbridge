@@ -253,3 +253,9 @@ _(Included a screenshot of the analysis form.)_
 ## 26. Technical choices
 
 > explain main 5 explains the main technical choices in two sentenecs each
+
+## 27. Password sign-in
+
+> i want to be able to authetnicate a single email every time, make ti do that
+
+Follow-up answer: chose "Sign in without emails" (add an email and password option).
