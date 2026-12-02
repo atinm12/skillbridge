@@ -11,7 +11,7 @@ function scoreLevel(score: number): { label: string; status: RequirementStatus }
 
 const DIFFICULTY = {
   beginner: "bg-slate-100 text-slate-700 ring-slate-200",
-  intermediate: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  intermediate: "bg-brand-50 text-brand-700 ring-brand-200",
   advanced: "bg-violet-50 text-violet-700 ring-violet-200",
 } as const;
 
@@ -62,16 +62,16 @@ export function ResultView({ analysis }: { analysis: SavedAnalysis }) {
       <Assessment result={r} />
       <Projects result={r} />
 
-      <section className="flex flex-col items-start gap-4 rounded-2xl bg-indigo-600 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col items-start gap-4 rounded-2xl bg-brand-600 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-semibold">Compare yourself to another role</h2>
-          <p className="mt-0.5 text-sm text-indigo-100">
+          <p className="mt-0.5 text-sm text-brand-100">
             Your profile is saved, so you only need to paste a new job description.
           </p>
         </div>
         <Link
           href="/analyze"
-          className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+          className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
         >
           Analyze another job
         </Link>
@@ -84,7 +84,7 @@ function AnalyzeAnotherButton() {
   return (
     <Link
       href="/analyze"
-      className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+      className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
     >
       Analyze another job
     </Link>
@@ -163,14 +163,14 @@ function Meter({ label, covered, total }: { label: string; covered: number; tota
         </span>
       </div>
       <div
-        className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-indigo-100"
+        className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-brand-100"
         role="progressbar"
         aria-label={label}
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="h-full rounded-full bg-indigo-600" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -320,7 +320,7 @@ function Projects({ result }: { result: AnalysisResult }) {
         {result.projects.map((p, i) => (
           <article key={i} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+              <span className="text-xs font-semibold uppercase tracking-wide text-brand-600">
                 {i + 1} · {p.kind === "learning" ? "Learning" : "Project"}
               </span>
               <Badge className={DIFFICULTY[p.difficulty]}>{p.difficulty}</Badge>
@@ -347,7 +347,7 @@ function Projects({ result }: { result: AnalysisResult }) {
             <ol className="mt-4 flex-1 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
               {p.steps.map((step, j) => (
                 <li key={j} className="flex gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
                     {j + 1}
                   </span>
                   <span>{step}</span>
@@ -355,7 +355,7 @@ function Projects({ result }: { result: AnalysisResult }) {
               ))}
             </ol>
 
-            <div className="mt-4 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">
+            <div className="mt-4 rounded-lg bg-brand-50 p-3 text-sm text-brand-900">
               <span className="font-semibold">You&apos;ll have: </span>
               {p.deliverable}
             </div>

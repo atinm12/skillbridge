@@ -13,7 +13,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <main className="flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-16">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-700 ring-1 ring-indigo-200">
+          <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold tracking-wide text-brand-700 ring-1 ring-brand-200">
             SkillBridge
           </span>
           <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
@@ -31,7 +31,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <ol className="mt-20 grid gap-4 sm:grid-cols-3">
           {STEPS.map((step, i) => (
             <li key={step.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
                 {i + 1}
               </span>
               <h2 className="mt-4 font-semibold text-slate-900">{step.title}</h2>

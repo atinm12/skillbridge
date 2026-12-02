@@ -35,7 +35,7 @@ export default async function AnalysisPage({ params }: PageProps<"/analyses/[id]
           </p>
           <Link
             href="/analyze"
-            className="mt-5 inline-block rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-5 inline-block rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
           >
             New analysis
           </Link>

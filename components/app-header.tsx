@@ -7,7 +7,7 @@ export function AppHeader({ email }: { email?: string }) {
     <header className="border-b border-slate-200 bg-white/80 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3">
         <Link href="/dashboard" className="flex items-center gap-2 font-bold text-slate-900">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">S</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-sm text-white">S</span>
           SkillBridge
         </Link>
         <div className="flex items-center gap-2">

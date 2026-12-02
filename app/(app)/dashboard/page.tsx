@@ -27,7 +27,7 @@ export default async function DashboardPage() {
         </div>
         <Link
           href="/analyze"
-          className="rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="rounded-xl bg-brand-600 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-brand-700"
         >
           New analysis
         </Link>

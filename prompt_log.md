@@ -187,3 +187,11 @@ Every prompt sent to Claude (Opus 5.5 in Claude Code) while building SkillBridge
 > Additionally, make a prompt_log.md, which contains all the prompts used in this session.
 >
 > Also, make a reflection.md, which includes the following (dont include stutters, ums, etc): that I learned is how to use a database to save and retrieve information, or how you would do it. Something I found most challenging was getting the AI to accurately compare a student's experience against a job description, because there are a lot of keywords, and sometimes the AI can just match words instead of giving a real rating. I think the thing I'm most proud of is actually making an idea that solves an issue that I'm facing currently. And how I use AI during development, I used Opus 5.5 in Claude Code. I tried to break the project into different parts and prompt accordingly. And yeah, what I would improve is that I would add a different resume section, because I know different people have different resumes for different job types, so I'd add that.
+
+## 13. Professional color scheme
+
+> I need to make an edit myself. I've changed the colors to more professional colors. Tell me which lines of code you changed. And in the prompt log, nclude at the end that I changed the colors.
+
+Follow-up answers: "make the changes, and note they were changed by me", then chose to log the change as the student's request.
+
+**Note:** The new colors were requested and chosen by the student and implemented by Claude. The indigo accent was replaced with a navy palette defined once in `app/globals.css`. The status colors (Strong/Developing/Missing) were left unchanged.

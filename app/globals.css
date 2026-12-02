@@ -9,6 +9,18 @@ body {
   @apply bg-slate-50 text-slate-900;
 }
 
+/* Brand accent: a professional navy used for buttons, links, and highlights. */
+@theme {
+  --color-brand-50: #f0f4fa;
+  --color-brand-100: #dde6f3;
+  --color-brand-200: #bfcfe7;
+  --color-brand-300: #93add6;
+  --color-brand-500: #3d64a6;
+  --color-brand-600: #24497f;
+  --color-brand-700: #1c3b69;
+  --color-brand-900: #102340;
+}
+
 /* Status colors for skill assessments (dataviz reference status palette).
    Always paired with an icon and a text label, never color alone. */
 @theme {

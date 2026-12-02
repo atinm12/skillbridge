@@ -139,7 +139,7 @@ export function AnalyzeForm({ initialProfile }: { initialProfile: Pick<Values, "
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {pending && (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -169,7 +169,7 @@ function ProgressMessage() {
   }, []);
   return (
     <div>
-      <p className="font-medium text-indigo-700">{PROGRESS[i]}</p>
+      <p className="font-medium text-brand-700">{PROGRESS[i]}</p>
       <p className="text-xs text-slate-500">This usually takes 15–45 seconds. Please keep this tab open.</p>
     </div>
   );
@@ -189,7 +189,7 @@ function Section({
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
           {step}
         </span>
         <div>
@@ -218,7 +218,7 @@ const inputClass = (error?: string) =>
   `block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${
     error
       ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
-      : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
+      : "border-slate-300 focus:border-brand-500 focus:ring-brand-100"
   }`;
 
 function Label({ name, label, required, hint }: Pick<FieldProps, "name" | "label" | "required" | "hint">) {

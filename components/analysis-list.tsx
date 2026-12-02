@@ -26,7 +26,7 @@ export function AnalysisList({ analyses }: { analyses: AnalysisSummary[] }) {
         </p>
         <Link
           href="/analyze"
-          className="mt-5 inline-block rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="mt-5 inline-block rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
         >
           Run your first analysis
         </Link>
@@ -43,7 +43,7 @@ export function AnalysisList({ analyses }: { analyses: AnalysisSummary[] }) {
         return (
           <li
             key={a.id}
-            className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 sm:flex-row sm:items-center sm:p-5"
+            className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 sm:flex-row sm:items-center sm:p-5"
           >
             <Link href={`/analyses/${a.id}`} className="flex min-w-0 flex-1 items-center gap-4">
               <div
@@ -74,7 +74,7 @@ export function AnalysisList({ analyses }: { analyses: AnalysisSummary[] }) {
             <div className="flex items-center justify-end gap-1 border-t border-slate-100 pt-3 sm:border-0 sm:pt-0">
               <Link
                 href={`/analyses/${a.id}`}
-                className="rounded-lg px-3 py-1.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                className="rounded-lg px-3 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
               >
                 View
               </Link>

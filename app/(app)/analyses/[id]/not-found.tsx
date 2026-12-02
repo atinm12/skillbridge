@@ -9,7 +9,7 @@ export default function AnalysisNotFound() {
         It may have been deleted, or the link is wrong. You can only open analyses saved to your own account.
       </p>
       <div className="mt-6 flex justify-center gap-3">
-        <Link href="/dashboard" className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+        <Link href="/dashboard" className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
           My analyses
         </Link>
         <Link
